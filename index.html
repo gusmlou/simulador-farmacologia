@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Completo: Ciclo da Lisdexanfetamina</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 20px; }
+        h1 { font-size: 22px; color: #2c3e50; margin-bottom: 5px; text-align: center; }
+        
+        /* Estilo da Assinatura do Desenvolvedor */
+        .author-credits { font-size: 13px; color: #7f8c8d; margin-bottom: 20px; text-align: center; line-height: 1.4; }
+        .author-name { font-weight: bold; color: #2c3e50; text-decoration: none; transition: color 0.2s; }
+        .author-name:hover { color: #0077b5; } /* Cor clássica do LinkedIn ao passar o mouse */
+        
+        .legend { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; font-size: 13px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 800px; }
+        .legend-item { display: flex; align-items: center; }
+        .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; box-shadow: 1px 1px 3px rgba(0,0,0,0.2); }
+        
+        /* Cores das Moléculas */
+        .dot-lisdex { background-color: #9b59b6; } /* Roxo */
+        .dot-dextro { background-color: #f1c40f; } /* Amarelo */
+        .dot-lisina { background-color: #2ecc71; } /* Verde */
+        .dot-dopa { background-color: #3498db; }   /* Azul */
+        .dot-dat { background-color: #34495e; width: 24px; border-radius: 4px; } /* Cinza Escuro */
+
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 800px; }
+        button { padding: 12px 18px; font-size: 14px; cursor: pointer; border: none; border-radius: 5px; color: white; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: translateY(0); }
+        
+        .btn-etapa1 { background-color: #8e44ad; } /* Roxo */
+        .btn-etapa2 { background-color: #2980b9; } /* Azul */
+        .btn-etapa3 { background-color: #e67e22; } /* Laranja */
+        .btn-reset { background-color: #c0392b; }  /* Vermelho */
+        
+        /* Área da Simulação */
+        #simulacao { position: relative; width: 600px; height: 400px; background: #ecf0f1; border: 2px solid #bdc3c7; border-radius: 10px; overflow: hidden; transition: background 0.5s; }
+        
+        /* Camadas */
+        #camada-top { position: absolute; top: 0; left: 0; width: 100%; height: 150px; background: #ffe0b2; border-bottom: 4px solid #f39c12; transition: 0.5s; }
+        #camada-mid { position: absolute; top: 150px; left: 0; width: 100%; height: 150px; transition: 0.5s; }
+        #camada-bot { position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: #c8e6c9; border-top: 4px solid #27ae60; transition: 0.5s; }
+        
+        /* Transportador / Hemácia */
+        #transportador { position: absolute; top: 130px; left: 280px; width: 40px; height: 40px; background: #34495e; border-radius: 8px; z-index: 10; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; transition: all 0.5s; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        
+        /* Partículas animadas */
+        .particula { position: absolute; width: 16px; height: 16px; border-radius: 50%; z-index: 5; transition: top 1s ease-in-out, left 1s ease-in-out; box-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+        .lisdex { background: #9b59b6; }
+        .dextro { background: #f1c40f; }
+        .lisina { background: #2ecc71; }
+        .dopa { background: #3498db; }
+        
+        .labels { position: absolute; font-size: 13px; font-weight: bold; color: #2c3e50; background: rgba(255,255,255,0.7); padding: 4px 8px; border-radius: 4px; }
+        #label-top { top: 10px; left: 10px; }
+        #label-mid { top: 160px; left: 10px; }
+        #label-bot { bottom: 10px; left: 10px; }
+        
+        #status-texto { margin-top: 20px; font-size: 15px; color: #34495e; max-width: 700px; text-align: justify; background: white; padding: 20px; border-radius: 8px; border: 1px solid #bdc3c7; line-height: 1.6; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .destaque { font-weight: bold; color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <h1>Processo Farmacológico: Do Pró-Fármaco à Sinapse</h1>
+    
+    <div class="author-credits">
+        Desenvolvido por: <a class="author-name" href="https://www.linkedin.com/in/gustavo-louren%C3%A7o-b4a996156/?locale=pt" target="_blank">GUSTAVO LOURENÇO</a><br>
+        <em>Engineer → Python | Data Science • Machine Learning • AI •</em>
+    </div>
+
+    <div class="legend">
+        <div class="legend-item"><span class="dot dot-lisdex"></span> Lisdexanfetamina (Pró-droga inativa)</div>
+        <div class="legend-item"><span class="dot dot-lisina"></span> L-Lisina (Aminoácido / Subproduto)</div>
+        <div class="legend-item"><span class="dot dot-dextro"></span> Dextroanfetamina (Droga Ativa)</div>
+        <div class="legend-item"><span class="dot dot-dopa"></span> Dopamina (Neurotransmissor Natural)</div>
+        <div class="legend-item"><span class="dot dot-dat"></span> Hemácia / Transportador DAT</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-etapa1" onclick="etapaHidrolise()">1. Sangue: Hidrólise na Hemácia</button>
+        <button class="btn-etapa2" onclick="etapaRecaptacao()">2. Cérebro: Transporte Ativo (Normal)</button>
+        <button class="btn-etapa3" onclick="etapaInversao()">3. Cérebro: Ação da Dextro (Inversão)</button>
+        <button class="btn-reset" onclick="resetar()">Limpar e Reiniciar</button>
+    </div>
+
+    <div id="simulacao">
+        <div id="camada-top"><span class="labels" id="label-top">Selecione uma etapa...</span></div>
+        <div id="camada-mid"><span class="labels" id="label-mid">...</span></div>
+        <div id="camada-bot"><span class="labels" id="label-bot">...</span></div>
+        <div id="transportador">...</div>
+    </div>
+
+    <div id="status-texto">
+        <strong>Status:</strong> Aguardando ação. Clique nos botões acima na ordem de 1 a 3 para entender a jornada completa do dimesilato de lisdexanfetamina.
+    </div>
+
+    <script>
+        const simulacao = document.getElementById('simulacao');
+        const transportador = document.getElementById('transportador');
+        const statusTexto = document.getElementById('status-texto');
+        
+        // Elementos de cenário
+        const camTop = document.getElementById('camada-top');
+        const camBot = document.getElementById('camada-bot');
+        const lblTop = document.getElementById('label-top');
+        const lblMid = document.getElementById('label-mid');
+        const lblBot = document.getElementById('label-bot');
+
+        let particulasArray = [];
+        let animacaoIntervalo;
+
+        function criarParticula(tipo, x, y) {
+            const p = document.createElement('div');
+            p.classList.add('particula', tipo);
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            simulacao.appendChild(p);
+            particulasArray.push(p);
+            return p;
+        }
+
+        function limparParticulas() {
+            particulasArray.forEach(p => p.remove());
+            particulasArray = [];
+            clearInterval(animacaoIntervalo);
+            transportador.style.transform = "rotate(0deg)";
+        }
+
+        function resetar() {
+            limparParticulas();
+            camTop.style.background = "#ecf0f1"; camTop.style.borderBottom = "none";
+            camBot.style.background = "#ecf0f1"; camBot.style.borderTop = "none";
+            transportador.style.background = "#34495e"; transportador.innerHTML = "..."; transportador.style.borderRadius = "8px";
+            lblTop.innerText = "Selecione uma etapa..."; lblMid.innerText = "..."; lblBot.innerText = "...";
+            statusTexto.innerHTML = "<strong>Status:</strong> Simulação limpa. Escolha uma etapa.";
+        }
+
+        // --- ETAPA 1: SANGUE E HIDRÓLISE ---
+        function etapaHidrolise() {
+            limparParticulas();
+            
+            // Configura Cenário Sangue
+            camTop.style.background = "#ffcccc"; camTop.style.borderBottom = "4px solid #e74c3c"; 
+            camBot.style.background = "#ffeaa7"; camBot.style.borderTop = "4px solid #f1c40f"; 
+            lblTop.innerText = "Corrente Sanguínea (Plasma)";
+            lblMid.innerText = "Interior da Hemácia";
+            lblBot.innerText = "Corrente Sanguínea (Plasma)";
+            
+            transportador.style.background = "#c0392b"; 
+            transportador.style.borderRadius = "50%"; 
+            transportador.innerHTML = "RBC";
+            
+            statusTexto.innerHTML = "<strong>1. Constante de Velocidade de Absorção & Hidrólise:</strong> A lisdexanfetamina (Roxa) é uma pró-droga inativa. Ao cair no sangue, ela precisa ser ativada. Ela entra nas hemácias (Glóbulos Vermelhos - RBC), onde enzimas quebram a molécula (hidrólise). Ela se divide em <span style='color:#2ecc71; font-weight:bold;'>L-Lisina (Verde)</span> e na droga ativa, a <span style='color:#f39c12; font-weight:bold;'>Dextroanfetamina (Amarela)</span>, que agora está pronta para ir ao cérebro.";
+
+            for(let i=0; i<4; i++) { criarParticula('lisdex', 150 + i*60, 50 + Math.random()*20); }
+
+            let pIndex = 0;
+            animacaoIntervalo = setInterval(() => {
+                if (pIndex < particulasArray.length && particulasArray[pIndex].classList.contains('lisdex')) {
+                    let p = particulasArray[pIndex];
+                    p.style.left = '290px'; p.style.top = '140px'; 
+                    
+                    setTimeout(() => {
+                        transportador.style.transform = "scale(1.2)"; 
+                        p.remove(); 
+                        
+                        let novaDextro = criarParticula('dextro', 290, 140);
+                        let novaLisina = criarParticula('lisina', 290, 140);
+                        
+                        setTimeout(() => {
+                            transportador.style.transform = "scale(1)";
+                            novaDextro.style.top = (250 + Math.random()*50) + 'px'; novaDextro.style.left = (100 + Math.random()*200) + 'px';
+                            novaLisina.style.top = (250 + Math.random()*50) + 'px'; novaLisina.style.left = (350 + Math.random()*200) + 'px';
+                        }, 300);
+                        
+                    }, 1000);
+                    pIndex++;
+                } else {
+                    clearInterval(animacaoIntervalo);
+                }
+            }, 1500);
+        }
+
+        // --- ETAPA 2: CÉREBRO - RECAPTAÇÃO NORMAL ---
+        function etapaRecaptacao() {
+            limparParticulas();
+            
+            camTop.style.background = "#ffe0b2"; camTop.style.borderBottom = "4px solid #f39c12"; 
+            camBot.style.background = "#c8e6c9"; camBot.style.borderTop = "4px solid #27ae60"; 
+            lblTop.innerText = "Citoplasma (Neurônio Pré-Sináptico)";
+            lblMid.innerText = "Fenda Sináptica (Espaço Externo)";
+            lblBot.innerText = "Receptores Pós-Sinápticos";
+            
+            transportador.style.background = "#34495e"; 
+            transportador.style.borderRadius = "8px"; 
+            transportador.innerHTML = "DAT";
+            
+            statusTexto.innerHTML = "<strong>2. Transporte Ativo Normal (Sem Droga):</strong> No cérebro saudável, os neurotransmissores como a <span style='color:#3498db; font-weight:bold;'>Dopamina (Azul)</span> são liberados na fenda sináptica. O transportador DAT atua como um 'aspirador de pó' ATIVO: ele gasta energia para capturar a Dopamina da fenda e puxá-la de volta para dentro do neurônio pré-sináptico, reciclando-a.";
+
+            for(let i=0; i<5; i++) { criarParticula('dopa', 150 + i*60, 200 + Math.random()*20); }
+
+            let pIndex = 0;
+            animacaoIntervalo = setInterval(() => {
+                if (pIndex < particulasArray.length) {
+                    let p = particulasArray[pIndex];
+                    p.style.left = '290px'; p.style.top = '140px'; 
+                    
+                    setTimeout(() => {
+                        transportador.style.transform = "scaleY(-1)"; 
+                        p.style.top = (40 + Math.random()*60) + 'px'; 
+                        p.style.left = (150 + Math.random()*300) + 'px';
+                        setTimeout(() => transportador.style.transform = "scaleY(1)", 400);
+                    }, 1000);
+                    pIndex++;
+                } else {
+                    clearInterval(animacaoIntervalo);
+                }
+            }, 1800);
+        }
+
+        // --- ETAPA 3: CÉREBRO - AÇÃO DA DEXTRO ---
+        function etapaInversao() {
+            limparParticulas();
+            
+            camTop.style.background = "#ffe0b2"; camTop.style.borderBottom = "4px solid #f39c12"; 
+            camBot.style.background = "#c8e6c9"; camBot.style.borderTop = "4px solid #27ae60"; 
+            lblTop.innerText = "Citoplasma (Neurônio Pré-Sináptico)";
+            lblMid.innerText = "Fenda Sináptica (Espaço Externo)";
+            lblBot.innerText = "Receptores Pós-Sinápticos";
+            
+            transportador.style.background = "#34495e"; transportador.style.borderRadius = "8px"; transportador.innerHTML = "DAT";
+            
+            statusTexto.innerHTML = "<strong>3. O Duplo Impacto da Dextroanfetamina:</strong> Primeiro, a <span style='color:#f39c12; font-weight:bold;'>Dextro (Amarela)</span> bloqueia o DAT, impedindo a reciclagem da Dopamina. Em seguida (a <span class='destaque'>Ação Principal</span>), ela entra no neurônio e inverte o funcionamento do transportador. O DAT, que antes puxava para dentro, agora funciona <span class='destaque'>AO REVERSO</span>, expulsando a Dopamina (Azul) massivamente de dentro da célula para a fenda sináptica!";
+
+            for(let i=0; i<8; i++) { criarParticula('dopa', 150 + i*40, 50 + Math.random()*30); }
+            let aDextro = criarParticula('dextro', 100, 220);
+
+            setTimeout(() => {
+                aDextro.style.left = '290px'; aDextro.style.top = '140px'; 
+                
+                setTimeout(() => {
+                    aDextro.style.top = '50px'; 
+                    aDextro.style.opacity = '0'; 
+                    
+                    transportador.style.background = "#e74c3c"; 
+                    transportador.innerHTML = "REV";
+                    
+                    let dopasDentro = particulasArray.filter(p => p.classList.contains('dopa'));
+                    let dIndex = 0;
+                    
+                    animacaoIntervalo = setInterval(() => {
+                        if(dIndex < dopasDentro.length) {
+                            let p = dopasDentro[dIndex];
+                            p.style.left = '290px'; p.style.top = '140px'; 
+                            
+                            setTimeout(() => {
+                                transportador.style.transform = "scaleY(-1)";
+                                p.style.top = (220 + Math.random()*60) + 'px'; 
+                                p.style.left = (100 + Math.random()*400) + 'px';
+                                setTimeout(() => transportador.style.transform = "scaleY(1)", 300);
+                            }, 500);
+                            dIndex++;
+                        } else {
+                            clearInterval(animacaoIntervalo);
+                        }
+                    }, 1000);
+                    
+                }, 1500); 
+            }, 800);
+        }
+
+    </script>
+</body>
+</html>
